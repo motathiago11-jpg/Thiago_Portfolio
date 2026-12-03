@@ -58,15 +58,48 @@ export default async function ProjectPage({ params }) {
       {/* Narrative Section */}
       <section className={styles.narrative}>
         <div className="container">
-          <div className={styles.textBlock}>
-            <h2>O Desafio</h2>
-            <p>{project.context}</p>
-          </div>
-          
-          <div className={styles.textBlock}>
-            <h2>Minha Atuação</h2>
-            <p style={{ whiteSpace: 'pre-wrap' }}>{project.strategy}</p>
-          </div>
+          {project.context && (
+            <div className={styles.textBlock}>
+              <h2>Contexto</h2>
+              <p>{project.context}</p>
+            </div>
+          )}
+
+          {project.problem && (
+            <div className={styles.textBlock}>
+              <h2>Problema</h2>
+              <p>{project.problem}</p>
+            </div>
+          )}
+
+          {project.approach && (
+            <div className={styles.textBlock}>
+              <h2>Caminho para Solucionar</h2>
+              <p>{project.approach}</p>
+            </div>
+          )}
+
+          {project.solution && (
+            <div className={styles.textBlock}>
+              <h2>Solução</h2>
+              {project.solution.intro && <p>{project.solution.intro}</p>}
+              {project.solution.items?.length > 0 && (
+                <ul className={styles.solutionList}>
+                  {project.solution.items.map((item, idx) => (
+                    <li key={idx} className={styles.solutionItem}>
+                      <span className={styles.solutionArrow} aria-hidden="true">→</span>
+                      <span className={styles.solutionItemText}>
+                        <strong className={styles.solutionLabel}>{item.label}:</strong> {item.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {project.solution.closing && (
+                <p className={styles.solutionClosing}>{project.solution.closing}</p>
+              )}
+            </div>
+          )}
 
           {project.squad && (
             <div className={styles.textBlock}>
@@ -147,7 +180,7 @@ export default async function ProjectPage({ params }) {
       <section className={styles.results}>
         <div className="container">
           <div className={styles.resultsCard}>
-            <h2>O Resultado</h2>
+            <h2>Resultado</h2>
             <p className={styles.resultsText}>{project.results}</p>
           </div>
         </div>
