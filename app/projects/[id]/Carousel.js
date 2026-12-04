@@ -5,6 +5,16 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './project.module.css';
 
+const isVideoUrl = (url) =>
+  typeof url === 'string' && (/\.(mp4|mov|webm|ogg)(\?.*)?$/i.test(url) || url.includes('/video/upload/'));
+
+const getCloudinaryMp4Fallback = (url) => {
+  if (typeof url === 'string' && url.includes('res.cloudinary.com') && /\.mov(\?.*)?$/i.test(url)) {
+    return url.replace(/\.mov(\?.*)?$/i, '.mp4$1');
+  }
+  return null;
+};
+
 export default function Carousel({ images, title, index }) {
   const trackRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -39,18 +49,35 @@ export default function Carousel({ images, title, index }) {
       </button>
       
       <div className={styles.carouselTrack} ref={trackRef} onScroll={handleScroll}>
-        {images.map((img, i) => (
-          <div key={i} className={styles.carouselSlide}>
-            <Image 
-              src={img} 
-              alt={`${title} carousel ${index} image ${i + 1}`} 
-              width={1080} 
-              height={1080} 
-              className={styles.carouselImage}
-              unoptimized
-            />
-          </div>
-        ))}
+        {images.map((item, i) => {
+          const isVideo = isVideoUrl(item);
+          const mp4Fallback = isVideo ? getCloudinaryMp4Fallback(item) : null;
+
+          return (
+            <div key={i} className={styles.carouselSlide}>
+              {isVideo ? (
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className={styles.carouselImage}
+                >
+                  {mp4Fallback && <source src={mp4Fallback} type="video/mp4" />}
+                  <source src={item} />
+                </video>
+              ) : (
+                <Image 
+                  src={item} 
+                  alt={`${title} carousel ${index} image ${i + 1}`} 
+                  width={1080} 
+                  height={1080} 
+                  className={styles.carouselImage}
+                  unoptimized
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className={styles.carouselDots}>

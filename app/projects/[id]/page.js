@@ -5,6 +5,18 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Carousel from './Carousel';
 import styles from './project.module.css';
 
+const renderParagraphs = (content) => {
+  const paragraphs = Array.isArray(content) ? content : [content];
+  return paragraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>);
+};
+
+const getCloudinaryMp4Fallback = (url) => {
+  if (typeof url === 'string' && url.includes('res.cloudinary.com') && /\.mov(\?.*)?$/i.test(url)) {
+    return url.replace(/\.mov(\?.*)?$/i, '.mp4$1');
+  }
+  return null;
+};
+
 export function generateStaticParams() {
   return projectsData.map((project) => ({
     id: project.id,
@@ -61,42 +73,48 @@ export default async function ProjectPage({ params }) {
           {project.context && (
             <div className={styles.textBlock}>
               <h2>Contexto</h2>
-              <p>{project.context}</p>
+              {renderParagraphs(project.context)}
             </div>
           )}
 
           {project.problem && (
             <div className={styles.textBlock}>
               <h2>Problema</h2>
-              <p>{project.problem}</p>
+              {renderParagraphs(project.problem)}
             </div>
           )}
 
           {project.approach && (
             <div className={styles.textBlock}>
               <h2>Caminho para Solucionar</h2>
-              <p>{project.approach}</p>
+              {renderParagraphs(project.approach)}
             </div>
           )}
 
           {project.solution && (
             <div className={styles.textBlock}>
               <h2>Solução</h2>
-              {project.solution.intro && <p>{project.solution.intro}</p>}
-              {project.solution.items?.length > 0 && (
-                <ul className={styles.solutionList}>
-                  {project.solution.items.map((item, idx) => (
-                    <li key={idx} className={styles.solutionItem}>
-                      <span className={styles.solutionArrow} aria-hidden="true">→</span>
-                      <span className={styles.solutionItemText}>
-                        <strong className={styles.solutionLabel}>{item.label}:</strong> {item.text}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {project.solution.closing && (
-                <p className={styles.solutionClosing}>{project.solution.closing}</p>
+              {typeof project.solution === 'string' || Array.isArray(project.solution) ? (
+                renderParagraphs(project.solution)
+              ) : (
+                <>
+                  {project.solution.intro && <p>{project.solution.intro}</p>}
+                  {project.solution.items?.length > 0 && (
+                    <ul className={styles.solutionList}>
+                      {project.solution.items.map((item, idx) => (
+                        <li key={idx} className={styles.solutionItem}>
+                          <span className={styles.solutionArrow} aria-hidden="true">→</span>
+                          <span className={styles.solutionItemText}>
+                            <strong className={styles.solutionLabel}>{item.label}:</strong> {item.text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {project.solution.closing && (
+                    <p className={styles.solutionClosing}>{project.solution.closing}</p>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -120,16 +138,22 @@ export default async function ProjectPage({ params }) {
             if (block.type === 'video') {
               return (
                 <div key={idx} className={styles.videoGrid}>
-                  {block.videos.map((vid, i) => (
-                    <div key={`vid-${i}`} className={styles.videoContainer}>
-                      <video 
-                        src={vid} 
-                        controls 
-                        className={styles.videoPlayer}
-                        preload="metadata"
-                      />
-                    </div>
-                  ))}
+                  {block.videos.map((vid, i) => {
+                    const mp4Fallback = getCloudinaryMp4Fallback(vid);
+                    return (
+                      <div key={`vid-${i}`} className={styles.videoContainer}>
+                        <video 
+                          controls 
+                          playsInline
+                          className={styles.videoPlayer}
+                          preload="metadata"
+                        >
+                          {mp4Fallback && <source src={mp4Fallback} type="video/mp4" />}
+                          <source src={vid} />
+                        </video>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             }
