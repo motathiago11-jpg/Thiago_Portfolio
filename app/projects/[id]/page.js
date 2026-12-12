@@ -205,7 +205,9 @@ export default async function ProjectPage({ params }) {
         <div className="container">
           <div className={styles.resultsCard}>
             <h2>Resultado</h2>
-            <p className={styles.resultsText}>{project.results}</p>
+            {project.results.split('\n\n').map((paragraph, idx) => (
+              <p key={idx} className={styles.resultsText}>{paragraph}</p>
+            ))}
           </div>
         </div>
       </section>

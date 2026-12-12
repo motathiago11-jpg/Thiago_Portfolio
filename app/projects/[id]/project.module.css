@@ -389,6 +389,10 @@
   line-height: 1.4;
 }
 
+.resultsText + .resultsText {
+  margin-top: 1.25rem;
+}
+
 /* Next Project */
 .nextProject {
   padding: 8rem 0 4rem;
